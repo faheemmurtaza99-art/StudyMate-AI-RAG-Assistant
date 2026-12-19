@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:16px;background:#f5f7fb;color:#17243b}h1{color:#254b8c}textarea{width:95%;padding:12px;font:inherit}button{background:#254b8c;color:white;border:0;padding:12px 22px;border-radius:8px;cursor:pointer;margin:8px 0}pre{white-space:pre-wrap;background:white;padding:16px;border-radius:8px;overflow-wrap:anywhere}small{color:#52627a}</style></head><body>
+<h1>StudyMate AI</h1><p>Ask questions about the course documents.</p><button onclick="listDocs()">View documents</button><pre id="docs" hidden></pre>
+<textarea id="q" rows="3" placeholder="What is RAG?">What is RAG?</textarea><br><button onclick="ask()">Ask AI</button><pre id="answer">Your answer will appear here.</pre><small>Sources</small><pre id="sources"></pre>
+<script>
+const base = new URL('.', window.location.href).pathname.replace(/\/$/,'');
+async function call(path, options){const r=await fetch(base+path,options); const j=await r.json(); if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:'Request failed');return j;}
+async function listDocs(){const el=document.getElementById('docs');el.hidden=false;try{el.textContent=JSON.stringify(await call('/documents'),null,2)}catch(e){el.textContent=e.message}}
+async function ask(){const a=document.getElementById('answer'),s=document.getElementById('sources');a.textContent='Thinking...';s.textContent='';try{const j=await call('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:document.getElementById('q').value,top_k:3})});a.textContent=j.answer;s.textContent=JSON.stringify(j.sources,null,2)}catch(e){a.textContent=e.message}}
+</script></body></html>
